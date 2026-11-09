@@ -77,7 +77,6 @@ $texy->registerBlockPattern(
 
 /**
  * Handler for our inline syntax (*bold* and _italic_)
- *
  * @param Texy\LineParser $parser  The parser instance
  * @param array $matches           Regex matches [full, content, modifier]
  * @param string $name             Which syntax matched (myInlineSyntax1 or 2)
@@ -112,7 +111,6 @@ function userInlineHandler(Texy\LineParser $parser, array $matches, string $name
 
 /**
  * Handler for our block syntax (.h1, .perex, etc.)
- *
  * @param Texy\BlockParser $parser  The parser instance
  * @param array $matches            Regex matches [full, tagname, content]
  * @param string $name              Syntax name (myBlockSyntax1)

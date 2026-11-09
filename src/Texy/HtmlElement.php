@@ -18,7 +18,6 @@ use function count, is_array, is_object, is_string;
  * $el->class = 'myclass';
  *
  * echo $el->startTag(), $el->endTag();
- *
  * @implements \ArrayAccess<int, HtmlElement|string>
  * @implements \IteratorAggregate<int, HtmlElement|string>
  */
