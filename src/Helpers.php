@@ -132,8 +132,15 @@ final class Helpers
 			]);
 		}
 
-		$s = \Transliterator::create('Any-Latin; Latin-ASCII')?->transliterate($s)
-			?? throw new Exception('Transliterator::transliterate() failed.');
+		$transliterator = \Transliterator::create('Any-Latin; Latin-ASCII')
+			?? throw new Exception('Transliterator::create() failed.');
+
+		// by pieces, the transliterator needs quadratic time for a long run of some scripts (Greek)
+		$s = Regexp::replace(
+			$s,
+			'#[^\x00-\x20]{1,500}\pM*+#',
+			fn(array $m) => $transliterator->transliterate((string) $m[0]),
+		);
 
 		// use iconv because the transliterator leaves some characters out of ASCII, eg → ʾ
 		if ($iconv === 'glibc') {
