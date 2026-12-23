@@ -27,6 +27,13 @@ Install Texy via Composer:
 Texy requires PHP 8.4 or higher with the mbstring extension; generated IDs of headings need the intl extension too.
 
 
+Supported Versions
+------------------
+
+Version **4.0** is supported, version **3.2** receives security fixes only. Versions 3.1 and older
+have reached their end of support and receive no further fixes.
+
+
 Usage
 -----
 
