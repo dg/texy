@@ -132,3 +132,22 @@ test('an unclosed bracket ends the modifier', function () {
 	Assert::equal(new Texy\Modifier, Texy\Modifier::parse('(a'));
 	Assert::equal(new Texy\Modifier(classes: ['a']), Texy\Modifier::parse('[a]{b'));
 });
+
+
+test('no part of a modifier holds the start of another one', function () {
+	$texy = new Texy\Texy;
+	Assert::same("<p title=\"c\">a .(b</p>\n", $texy->toHtml('a .(b .(c)'));
+	Assert::same("<p class=\"c\">a .(b</p>\n", $texy->toHtml('a .(b .[c]'));
+	Assert::same("<p>a .(b .[c)</p>\n", $texy->toHtml('a .(b .[c)'));
+	Assert::same("<p title=\"b .c v.(1\">a</p>\n", $texy->toHtml('a .(b .c v.(1)'));
+	Assert::same("<p title=\"b)\">a</p>\n", $texy->toHtml('a .(b\))'));
+});
+
+
+test('many modifiers that are not closed take linear time', function () {
+	foreach (['.( ', '.[ .( .{ ', '.(a)[ ', '.>( '] as $fragment) {
+		foreach (['%s', '### %s', "- a %s\n- a", '| %s', '"%s"'] as $text) {
+			assertLinearTime(fn(int $n) => new Texy\Texy()->toHtml(sprintf($text, str_repeat($fragment, $n))), 4_000);
+		}
+	}
+});

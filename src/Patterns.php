@@ -17,43 +17,18 @@ class Patterns
 	public const Letter = 'A-Za-z\x{C0}-\x{2FF}\x{370}-\x{1EFF}';
 
 	// modifier .(title)[class]{style}
-	public const Modifier = <<<'X'
-		(?x:
-			(?: (?<! [ \t] ) [ \t]++ | (?<= [ \t] | ^ ) ) \.  # a run of spaces is scanned once, from its start
-			((?:
-				\( (?: [^)\n]++ | (?<= \\ ) \) )++ \) |  # title, may hold \)
-				\[ [^]\n]++ ] |               # class
-				\{ [^}\n]++ }                 # style
-			){1,3}?)
-		)
-		X;
+	public const Modifier = '(?x: ' . self::ModifierStart . ' ((?: ' . self::ModifierParts . ' ){1,3}?) )';
 
 	// modifier .(title)[class]{style}<>
-	public const ModifierHAlign = <<<'X'
-		(?x:
-			(?: (?<! [ \t] ) [ \t]++ | (?<= [ \t] | ^ ) ) \.  # a run of spaces is scanned once, from its start
-			((?:
-				\( (?: [^)\n]++ | (?<= \\ ) \) )++ \) |  # title, may hold \)
-				\[ [^]\n]++ ] |               # class
-				\{ [^}\n]++ } |               # style
-				<> | > | = | <                # horizontal alignment
-			){1,4}?)
-		)
-		X;
+	public const ModifierHAlign = '(?x: ' . self::ModifierStart . ' ((?: ' . self::ModifierParts . ' |
+		<> | > | = | <                # horizontal alignment
+	){1,4}?) )';
 
 	// modifier .(title)[class]{style}<>^
-	public const ModifierHVAlign = <<<'X'
-		(?x:
-			(?: (?<! [ \t] ) [ \t]++ | (?<= [ \t] | ^ ) ) \.  # a run of spaces is scanned once, from its start
-			((?:
-				\( (?: [^)\n]++ | (?<= \\ ) \) )++ \) |  # title, may hold \)
-				\[ [^]\n]++ ] |               # class
-				\{ [^}\n]++ } |               # style
-				<> | > | = | < |              # horizontal alignment
-				\^ | - | _                    # vertical alignment
-			){1,5}?)
-		)
-		X;
+	public const ModifierHVAlign = '(?x: ' . self::ModifierStart . ' ((?: ' . self::ModifierParts . ' |
+		<> | > | = | < |              # horizontal alignment
+		\^ | - | _                    # vertical alignment
+	){1,5}?) )';
 
 	// links, url - doesn't end by :;,.!? and takes ) only to close its own (
 	public const LinkUrl = <<<'X'
@@ -76,4 +51,16 @@ class Patterns
 		\.
 		[' . self::Letter . ']{2,19}           # TLD
 	)';
+
+	// dot of a modifier behind a space or at the start of a line; a run of spaces is scanned once, from its start
+	private const ModifierStart = '(?: (?<! [ \t] ) [ \t]++ | (?<= [ \t] | ^ ) ) \.';
+
+	// dot inside a part of a modifier; no part holds the start of another modifier, so none is scanned repeatedly
+	private const ModifierDot = '\. (?<! [ \t] \. (?= [([{<>=^_-] ) )';
+
+	private const ModifierParts = '
+		\( (?: [^)\n.]++ | (?<= \\\ ) \) | ' . self::ModifierDot . ' )++ \) |  # title, may hold \)
+		\[ (?: [^]\n.]++ | ' . self::ModifierDot . ' )++ ] |                 # class
+		\{ (?: [^}\n.]++ | ' . self::ModifierDot . ' )++ }                   # style
+	';
 }
