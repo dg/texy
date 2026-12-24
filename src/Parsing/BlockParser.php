@@ -107,6 +107,7 @@ final class BlockParser
 		} while (true);
 
 		$this->flushGap();
+		unset($this->context); // refers back to this parser, only the garbage collector would free the two
 		return new Nodes\ContentNode($this->nodes);
 	}
 

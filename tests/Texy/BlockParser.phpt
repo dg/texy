@@ -636,3 +636,13 @@ test('empty line inside the text still reaches next()', function () {
 
 	Assert::same(['a', '', 'b'], $lines);
 });
+
+
+test('nested blocks leave nothing for the garbage collector', function () {
+	$texy = new Texy\Texy;
+	$texy->parse('a');
+	gc_collect_cycles();
+	$document = $texy->parse("> a\n\n- b\n\n  c\n\n/--div\nd\n\\--\n\n|e\n|f ^");
+	Assert::same(0, gc_collect_cycles());
+	Assert::count(4, $document->content->children);
+});
