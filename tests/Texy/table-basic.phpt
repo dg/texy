@@ -69,3 +69,26 @@ test('separators in front of the first row are part of the table, alone they are
 		$blocks("- a\n- b\n  .[c]\n|---\n|a"),
 	);
 });
+
+
+test('short rows are evened up by empty cells, over the limit by one spanning the rest', function () {
+	$texy = new Texy\Texy;
+	$source = str_repeat('|a', 200) . "\n" . str_repeat("|a\n", 200) . '|b|^';
+	$document = $texy->parse($source);
+	$rows = $document->findFirst(Texy\Nodes\TableNode::class)->rows;
+	$widths = array_map(fn($row) => array_sum(array_column($row->cells, 'colspan')), $rows);
+
+	Assert::same(200, count($rows[1]->cells));
+	Assert::same([1, 199], array_column($rows[200]->cells, 'colspan'));
+	Assert::same(2, $rows[200]->cells[1]->rowspan);
+	Assert::same([200, 1], [...array_unique($widths)]);
+	Assert::same(200 + 201 + 10_000 + 150, count($document->find(Texy\Nodes\TableCellNode::class)));
+
+	// every document has a limit of its own
+	Assert::same(200 + 201 + 10_000 + 150, count($texy->parse($source)->find(Texy\Nodes\TableCellNode::class)));
+});
+
+
+test('a wide row above many short ones takes linear time', function () {
+	assertLinearTime(fn(int $n) => new Texy\Texy()->parse(str_repeat('|a', $n) . "\n" . str_repeat("|a\n", $n)), 2_000);
+});

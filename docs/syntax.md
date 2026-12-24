@@ -220,6 +220,7 @@ Rows start with `|`, cells are separated by `|`:
 - **Row headers:** start the cell with `|*` to produce `<th>`.
 - **Colspan:** end the cell with `||` (empty following cell merges left).
 - **Rowspan:** a cell containing `^` merges with the cell above.
+- **Short rows** are evened up by empty cells to the width of the table above them. A document has at most 10 000 of them, then one empty cell spans the rest of the row.
 - **Literal pipe:** write `\|` to put a `|` character inside a cell; pipes inside `[…]` (wikilinks) need no escaping.
 - **Modifiers:** before the table (whole table, uses `ModifierHVAlign` – vertical alignment allowed), at the end of a row (row), at the start of the first cell of a column (whole column), inside a cell (cell).
 

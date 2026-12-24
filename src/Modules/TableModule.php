@@ -22,11 +22,19 @@ final class TableModule extends Texy\Module
 	/** line dividing rows |---+--- */
 	private const Separator = '\| [=-] [+|=-]{2,}+';
 
+	/** how many empty cells even up the short rows of one document */
+	private const MaxEmptyCells = 10_000;
+
 	private bool $disableTables = false;
+
+	/** empty cells left for the document */
+	private int $emptyCells = 0;
 
 
 	public function register(Texy\Parsing\Engine $engine): void
 	{
+		$this->emptyCells = self::MaxEmptyCells; // syntaxes are registered before each document
+
 		$engine->addBlock(
 			Syntax::Table,
 			'~^
@@ -189,14 +197,18 @@ final class TableModule extends Texy\Module
 					}
 				}
 
-				// even up with empty cells
+				// even up with empty cells, over the limit with one spanning the rest of the row
 				while ($col < $colCounter) {
+					$span = $this->emptyCells-- > 0 ? 1 : $colCounter - $col;
+					if ($span > 1) {
+						$prevRow = array_filter($prevRow, fn(int $i): bool => $i < $col, ARRAY_FILTER_USE_KEY);
+					}
 					$cellMod = isset($colModifier[$col]) ? clone $colModifier[$col] : new Modifier;
-					$emptyCell = new TableCellNode(new ContentNode, 1, 1, $isHead, $cellMod);
+					$emptyCell = new TableCellNode(new ContentNode, $span, 1, $isHead, $cellMod);
 					$cells[] = $emptyCell;
 					$cellTexts[$emptyCell] = [['content' => '', 'offset' => 0]];
 					$prevRow[$col] = $emptyCell;
-					$col++;
+					$col += $span;
 				}
 
 				$colCounter = $col;
