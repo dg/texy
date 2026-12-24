@@ -33,7 +33,7 @@ class Patterns
 	// links, url - doesn't end by :;,.!? and takes ) only to close its own (
 	public const LinkUrl = <<<'X'
 		(?x:
-			\[ [^]\n]++ ]                    # link text in brackets
+			\[ [^]\n]{1,1000}+ ]             # link text in brackets
 			|
 			(?= [\w/+.\~%&?@=_#$] )          # URL must start with these chars
 			(?:

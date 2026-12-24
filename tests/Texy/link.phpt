@@ -200,3 +200,12 @@ test('soft hyphens are stripped from email autolinks', function () {
 		$texy->toHtml("in\u{AD}fo@exam\u{AD}ple.com"),
 	);
 });
+
+
+test('a link target in brackets has up to 1000 chars, so many unclosed ones take linear time', function () {
+	$texy = new Texy\Texy;
+	$ref = str_repeat('a', 1_000);
+	Assert::contains("href=\"$ref\"", $texy->toHtml("\"text\":[$ref]"));
+	Assert::notContains('href', $texy->toHtml("\"text\":[{$ref}a]"));
+	assertLinearTime(fn(int $n) => $texy->toHtml(str_repeat('"a":[b ', $n)), 10_000);
+});
