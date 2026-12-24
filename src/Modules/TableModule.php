@@ -178,6 +178,10 @@ final class TableModule extends Texy\Module
 							$cellMod->range = null;
 						}
 
+						if (strlen((string) $mModCol) > 1_000) { // too long to be repeated in every cell
+							unset($colModifier[$col]);
+						}
+
 						// Calculate absolute offset of cell content
 						$contentAbsoluteOffset = $cellAbsoluteOffset + $mCellContentOffset;
 

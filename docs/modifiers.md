@@ -64,4 +64,4 @@ The result: the element carries everything from the modifier that the current co
 2. The modifier travels with the node; transform passes or custom code may adjust it (add classes, change styles) before rendering. Renderers must not mutate it – when a renderer needs to consume part of a modifier (e.g. a figure taking over the image's alignment), it works on a clone.
 3. The node's renderer creates the `Element` and calls `decorateElement()` – this is the moment the modifier takes effect, subject to configuration.
 
-Some syntaxes combine several modifiers. `TableModule` parses modifiers at the table, row, column, and cell level; a cell's effective modifier is a clone of its column modifier with the cell's own modifier applied on top, so column-wide defaults can be overridden per cell.
+Some syntaxes combine several modifiers. `TableModule` parses modifiers at the table, row, column, and cell level; a cell's effective modifier is a clone of its column modifier with the cell's own modifier applied on top, so column-wide defaults can be overridden per cell. A column modifier longer than 1000 bytes is not inherited, it belongs to its own cell only.
