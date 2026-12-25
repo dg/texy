@@ -118,7 +118,9 @@ final class PhraseModule extends Texy\Module
 			$this->parseSupSub(...),
 		);
 
-		// acronym/abbr "et al."((and others))
+		// acronym/abbr "et al."((and others)); on a line without )) no other " opens one
+		$end = Patterns::Modifier
+			. '? (?<! \s ) " (?! " ) \(\( ( . (?: [^\n)]++ | \) (?! \) ) )*+ ) (?: \)\) | (*SKIP)(*FAIL) )';
 		$engine->addInline(
 			Syntax::AbbreviationQuotes,
 			'~
@@ -126,7 +128,7 @@ final class PhraseModule extends Texy\Module
 				"
 				(?! \s )                         # not followed by space
 				# content (1), then modifier (2), " not preceded by space nor followed by " and explanation (3)
-				' . self::buildContentPattern(self::buildStep('\r\n"'), Patterns::Modifier . '? (?<! \s ) " (?! " ) \(\( ( .+ ) \)\)') . '
+				' . self::buildContentPattern(self::buildStep('\r\n"'), $end) . '
 			~Ux',
 			$this->parseAcronym(...),
 		);
@@ -174,10 +176,9 @@ final class PhraseModule extends Texy\Module
 		$engine->addInline(
 			Syntax::QuickLink,
 			'~
-				( [' . Patterns::Letter . '0-9@#$%&.,_-]++ )  # allowed chars (1)
+				( [' . Patterns::Letter . '0-9@#$%&.,_-]++ ) (*SKIP)  # allowed chars (1)
 				()                                    # modifier placeholder (2)
-				: (?= \[ )                            # followed by :[
-				(' . Patterns::LinkUrl . ')           # link (3)
+				: ( \[ [^]\n]++ (*SKIP) ] )           # reference in brackets (3)
 			~Ux',
 			$this->parseLink(...),
 		);
@@ -189,7 +190,7 @@ final class PhraseModule extends Texy\Module
 				(?<! \[ )                        # not preceded by [
 				\[
 				(?! [\s*] )                      # not followed by space or *
-				( [^|\r\n\]]++ )                 # text (1)
+				( [^|\r\n\]]++ ) (*SKIP)         # text (1)
 				\|
 				# link (2), then modifier (3) and ] not preceded by space nor followed by ]
 				' . self::buildContentPattern(self::buildStep('|\r\n\]'), Patterns::Modifier . '? (?<! \s ) ] (?! ] )', skip: false) . '
@@ -208,7 +209,7 @@ final class PhraseModule extends Texy\Module
 				\[
 				(?! [\s*] )                      # not followed by space or *
 				# text (1), then modifier (2), ] not preceded by space and the link (3) in parentheses
-				' . self::buildContentPattern(self::buildStep('|\r\n\]'), $end, skip: false) . '
+				' . self::buildContentPattern(self::buildStep('|\r\n\]'), $end) . '
 			~Ux',
 			$this->parseLink(...),
 		);
@@ -262,6 +263,7 @@ final class PhraseModule extends Texy\Module
 	 * Builds the content group, which runs by $step to the first place where $end matches, and $end
 	 * behind it. The loop is possessive, so a long content takes no stack. With $skip, where it finds
 	 * no end, no delimiter it passed over would find one either: (*SKIP) resumes the search behind them.
+	 * It cannot be used where the content may hold the start of another match, as the link in [a|b [c|d].
 	 */
 	private static function buildContentPattern(string $step, string $end, ?string $first = null, bool $skip = true): string
 	{

@@ -44,7 +44,7 @@ final class HtmlModule extends Texy\Module
 		$engine->addInline(
 			Syntax::HtmlComment,
 			'~
-				<!--
+				<!-- (*COMMIT)                        # when it is not closed, no later one is
 				( .*? )
 				-->
 			~isx',

@@ -32,6 +32,7 @@ final class DirectiveModule extends Texy\Module
 			'~
 				\{\{
 				( }?+ (?: [^}]++ | } (?! } ) )*+ )  # content up to the first }} (1)
+				(*SKIP)                             # or to the end, no other {{ is closed then
 				}}
 			~x',
 			$this->parse(...),

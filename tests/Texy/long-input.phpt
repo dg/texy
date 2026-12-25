@@ -50,6 +50,21 @@ test('unclosed titles of modifiers are parsed', function () {
 });
 
 
+test('many links and acronyms that never close', function () {
+	foreach (['[)%s', '[a%s |](', ':[a%s', 'a%s :[b', '"."(()%s'] as $text) {
+		[$fragment, $rest] = explode('%s', $text);
+		assertLinearTime(fn(int $n) => new Texy()->toHtml(str_repeat($fragment, $n) . $rest), 10_000);
+	}
+});
+
+
+test('many directives and HTML comments that never close', function () {
+	foreach (['{{}', '{{a} ', '<!-- > '] as $fragment) {
+		assertLinearTime(fn(int $n) => new Texy()->toHtml(str_repeat($fragment, $n)), 5_000);
+	}
+});
+
+
 test('long runs of spaces and digits in typography', function () {
 	foreach (["\u{A0}", ' ', "\n", '1'] as $char) {
 		assertLinearTime(fn(int $n) => new Texy()->applyTypography(str_repeat('a', 60) . str_repeat($char, $n) . ' b c'), 10_000);
