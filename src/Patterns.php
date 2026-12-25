@@ -19,10 +19,9 @@ class Patterns
 	// modifier .(title)[class]{style}
 	public const Modifier = <<<'X'
 		(?x:
-			[ \t]*+ (?<= [ \t] | ^ )
-			\.
+			(?: (?<! [ \t] ) [ \t]++ | (?<= [ \t] | ^ ) ) \.  # a run of spaces is scanned once, from its start
 			((?:
-				\( (?: \\\) | [^)\n] )++ \) | # title
+				\( (?: [^)\n]++ | (?<= \\ ) \) )++ \) |  # title, may hold \)
 				\[ [^]\n]++ ] |               # class
 				\{ [^}\n]++ }                 # style
 			){1,3}?)
@@ -32,10 +31,9 @@ class Patterns
 	// modifier .(title)[class]{style}<>
 	public const ModifierHAlign = <<<'X'
 		(?x:
-			[ \t]*+ (?<= [ \t] | ^ )
-			\.
+			(?: (?<! [ \t] ) [ \t]++ | (?<= [ \t] | ^ ) ) \.  # a run of spaces is scanned once, from its start
 			((?:
-				\( (?: \\\) | [^)\n] )++ \) | # title
+				\( (?: [^)\n]++ | (?<= \\ ) \) )++ \) |  # title, may hold \)
 				\[ [^]\n]++ ] |               # class
 				\{ [^}\n]++ } |               # style
 				<> | > | = | <                # horizontal alignment
@@ -46,10 +44,9 @@ class Patterns
 	// modifier .(title)[class]{style}<>^
 	public const ModifierHVAlign = <<<'X'
 		(?x:
-			[ \t]*+ (?<= [ \t] | ^ )
-			\.
+			(?: (?<! [ \t] ) [ \t]++ | (?<= [ \t] | ^ ) ) \.  # a run of spaces is scanned once, from its start
 			((?:
-				\( (?: \\\) | [^)\n] )++ \) | # title
+				\( (?: [^)\n]++ | (?<= \\ ) \) )++ \) |  # title, may hold \)
 				\[ [^]\n]++ ] |               # class
 				\{ [^}\n]++ } |               # style
 				<> | > | = | < |              # horizontal alignment

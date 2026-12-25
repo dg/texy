@@ -44,7 +44,7 @@ final class LinkReferenceModule extends Texy\Module
 				( \S{1,1000} )                    # URL (2)
 				( [ \t] .{1,1000} )?              # optional label (3)
 				' . Patterns::Modifier . '?       # modifier (4)
-				\s*
+				(?: (?<! [^\S\n] ) [^\S\n]++ )?  # a run of spaces is scanned once, from its start
 			$~mUx',
 			$this->parseDefinition(...),
 		);

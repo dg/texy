@@ -273,12 +273,12 @@ final class PhraseModule extends Texy\Module
 
 
 	/**
-	 * Builds a step of content that may hold spaces: a run of chars other than $stops, a run of spaces
-	 * in which no modifier starts, or a single space or char of $lone.
+	 * Builds a step of content that may hold spaces: a run of chars other than $stops, a run of spaces,
+	 * inside which no modifier starts, or a single char of $lone.
 	 */
 	private static function buildStep(string $stops, string $lone = ''): string
 	{
-		return '(?: [^' . $stops . ' ]++ | [ ]++ (?! [ \t]*+ \. ) | [ ' . $lone . '] )';
+		return '(?: [^' . $stops . ' ]++ | [ ] [ \t]*+' . ($lone === '' ? '' : ' | [' . $lone . ']') . ' )';
 	}
 
 

@@ -1,0 +1,63 @@
+<?php declare(strict_types=1);
+
+/**
+ * Test: long input takes linear time and stays within the limits of PCRE, also without JIT.
+ * @phpIni pcre.jit=0
+ */
+
+use Tester\Assert;
+use Texy\{Config, Texy};
+use Texy\Typography\Typographer;
+
+require __DIR__ . '/../bootstrap.php';
+
+
+test('a long run of spaces in a line', function () {
+	assertLinearTime(fn(int $n) => Texy::normalize('a' . str_repeat(" \t", $n) . 'a'), 2_500);
+});
+
+
+test('a long run of spaces where a modifier may start', function () {
+	foreach (['###%sa', '***%sa', '-%sa', "a:%sa\n - b", '/--a%sa', '**a%s.b**', '`a%s.b`', '[a%s.b](c)'] as $text) {
+		assertLinearTime(fn(int $n) => new Texy()->toHtml(sprintf($text, str_repeat(' ', $n))), 10_000);
+	}
+});
+
+
+test('a long run of spaces in a table', function () {
+	foreach (['| a%sb', '||%sa', "|a\n|^%sa", "|a\n|a%sa", "|## a%sb\n|c"] as $text) {
+		assertLinearTime(fn(int $n) => new Texy()->toHtml(sprintf($text, str_repeat(' ', $n))), 10_000);
+	}
+});
+
+
+test('a long run of closing chars inside a table caption', function () {
+	assertLinearTime(fn(int $n) => new Texy()->toHtml('|## a' . str_repeat('#', $n) . "b\n|c"), 10_000);
+});
+
+
+test('a long run of spaces in a definition', function () {
+	foreach (['[*a*]: b%sc', '[*a*]: %sb', '[a]: b%sc'] as $text) {
+		assertLinearTime(fn(int $n) => new Texy()->toHtml(sprintf($text, str_repeat(' ', $n))), 10_000);
+	}
+});
+
+
+test('unclosed titles of modifiers are parsed', function () {
+	foreach (['### %s', "- a %s\n- a", '| %s', "a %s\n***", '/--code %s'] as $text) {
+		Assert::noError(fn() => new Texy()->toHtml(sprintf($text, str_repeat('.( ', 2_000))));
+	}
+});
+
+
+test('long runs of spaces and digits in typography', function () {
+	foreach (["\u{A0}", ' ', "\n", '1'] as $char) {
+		assertLinearTime(fn(int $n) => new Texy()->applyTypography(str_repeat('a', 60) . str_repeat($char, $n) . ' b c'), 10_000);
+	}
+});
+
+
+test('a long run of markup in typography', function () {
+	$typographer = new Typographer(new Config);
+	assertLinearTime(fn(int $n) => $typographer->correct(str_repeat('a', 60) . ' ' . str_repeat("\x17", $n) . 'abcdefghij'), 10_000);
+});

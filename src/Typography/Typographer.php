@@ -19,7 +19,8 @@ final class Typographer
 {
 	/**
 	 * search => replacement; :ldq:/:rdq:/:lsq:/:rsq: are placeholders for locale quotes,
-	 * :words: for the one-letter words of the locale, a rule without them is left out
+	 * :words: for the one-letter words of the locale, a rule without them is left out;
+	 * (*SKIP) behind a run of chars prevents trying it again from each of them
 	 * @var array<string, string>
 	 */
 	private array $replacements = [
@@ -37,7 +38,7 @@ final class Typographer
 		'~\ <-{1,}~' /* .                                */ => ' ← ',                     // left arrow <--
 		'~(?<! [<=] ) ={1,}>\ ~x' /* .                   */ => '⇒ ',                      // right arrow ==>, not <=>
 		'~\+-~' /* .                                     */ => '±',                       // +-
-		'~(\d++) \ x\ (?= \d)~x' /* .                    */ => "\$1\u{A0}×\u{A0}",        // dimension sign 123 x 123...
+		'~(\d++) (*SKIP) \ x\ (?= \d)~x' /* .            */ => "\$1\u{A0}×\u{A0}",        // dimension sign 123 x 123...
 		// dimension sign 123x123... and 123x, not in a word like f3l1x; the x of 12x34 is no letter for the next number
 		'~(?<! [\d' . Patterns::Letter . '] (?<! \d x ) ) (\d++) x (?= [\d ,.] | $ )~mx' => '$1×',
 		'~(\S\ ?) \(TM\)~ix' /* .                        */ => '$1™',                     // trademark (TM)
@@ -50,7 +51,8 @@ final class Typographer
 		'~(?<= [^\s\x17] ) \s++ (\x17++)(?= \s)~x'  => '$1',                      // remove intermarkup space phase 1
 		'~(?<= \s) (\x17++) \s++~x' /* .       */ => '$1',                      // remove intermarkup space phase 2
 
-		'~(?<= .{50}) \s++ (?= \x17* \S{1,6} \x17* $)~sx' => "\u{A0}",      // space before last short word
+		// space before last short word, up to 6 chars between the markup around it
+		'~(?<= .{50}) \s++ (*SKIP) (?= \S ) (?= \x17*+ \S{0,6} \x17*+ $)~sx' => "\u{A0}",
 
 		// nbsp space between number (optionally followed by dot) and word, symbol, punctation, currency symbol
 		'~(?<= ^|\ |\.|,|-|\x{2013}|\+|\x16|\(|\d\x{A0}) (\x17* \d++ \.? \x17*) \s++ (?= \x17* [%'
@@ -59,7 +61,7 @@ final class Typographer
 		// space after a one-letter word that may not end a line
 		'~(?<= ^|[^0-9'
 		. Patterns::Letter
-		. ']) (\x17* [:words:] \x17*) \s++ (?= \x17* [0-9'
+		. ']) ([:words:] \x17*) \s++ (?= \x17* [0-9'
 		. Patterns::Letter
 		. '])~msx' => "\$1\u{A0}",
 

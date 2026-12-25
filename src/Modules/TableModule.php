@@ -102,7 +102,10 @@ final class TableModule extends Texy\Module
 					$cellAbsoluteOffset = $lineBaseOffset + $cellOffset;
 
 					// rowSpan: ^ at end of cell or cell is just ^
-					if (isset($prevRow[$col]) && ($m = Regexp::match($cell, '~\^[ \t]*$|\*??(.*)[ \t]+\^$~AU', captureOffset: true))) {
+					if (
+						isset($prevRow[$col])
+						&& ($m = Regexp::match($cell, '~\^[ \t]*$|\*??(.*)(?<![ \t])[ \t]++\^$~AU', captureOffset: true))
+					) {
 						$prevRow[$col]->rowspan++;
 						/** @var non-empty-array<array{?string, int}> $m */
 						$cellText = $m[1][0] ?? '';
@@ -131,7 +134,7 @@ final class TableModule extends Texy\Module
 						' . Patterns::ModifierHVAlign . '??   # modifier (2)
 						(.*)                                  # content (3)
 						' . Patterns::ModifierHVAlign . '?    # modifier (4)
-						[ \t]*
+						(?: (?<! [ \t] ) [ \t]++ )?           # a run of spaces is scanned once, from its start
 					$~AUx', captureOffset: true);
 
 					if ($cellMatches) {
@@ -319,20 +322,22 @@ final class TableModule extends Texy\Module
 			'~^
 				\|                            # opening pipe
 				[\#=]+ ([\#=]) (?![|\#=+])    # opening chars (1)
-				(.+)                          # caption (2)
-				\1*                           # matching closing chars
-				\|? [ \t]*                    # optional closing pipe and spaces
+				(.++)                         # caption, closing chars and pipe (2)
 			$~Umx',
 			$matches,
 			$offsets,
 		);
 
-		if (!isset($matches[2], $offsets[2])) {
+		if (!isset($matches[1], $matches[2], $offsets[2])) {
 			return null;
 		}
 
-		// space after the opening chars is a separator, not content
+		// the pipe and the chars matching the opening one are optional
 		$text = rtrim($matches[2]);
+		$text = str_ends_with($text, '|') ? substr($text, 0, -1) : $text;
+		$text = rtrim(rtrim($text, $matches[1]));
+
+		// space after the opening chars is a separator, not content
 		$trimmed = ltrim($text);
 		$offset = $offsets[2] + strlen($text) - strlen($trimmed);
 

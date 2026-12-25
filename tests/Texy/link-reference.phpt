@@ -43,6 +43,17 @@ test('link definition is removed from output', function () {
 });
 
 
+test('white space at the end of a definition does not belong to it', function () {
+	$texy = new Texy\Texy;
+	foreach ([' ', "\t ", "\u{A0}", " \u{A0} "] as $space) {
+		Assert::same(
+			"<p><a href=\"https://example.com\">Click</a></p>\n",
+			$texy->toHtml("\"Click\":[link]\n\n[link]: https://example.com$space"),
+		);
+	}
+});
+
+
 test('case insensitive reference matching', function () {
 	$texy = new Texy\Texy;
 	Assert::same(

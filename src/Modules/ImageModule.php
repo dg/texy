@@ -61,11 +61,10 @@ final class ImageModule extends Texy\Module
 				\[\*                              # opening [*
 				( [^\n]{1,100} )                  # reference (1)
 				\*]                               # closing *]
-				: [ \t]+
+				: [ \t]
 				(.{1,1000})                       # URL (2)
-				[ \t]*
 				' . Patterns::Modifier . '?       # modifier (3)
-				\s*
+				(?: (?<! [^\S\n] ) [^\S\n]++ )?  # a run of spaces is scanned once, from its start
 			$~mUx',
 			$this->parseDefinition(...),
 		);

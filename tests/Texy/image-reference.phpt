@@ -91,6 +91,21 @@ test('image reference inherits dimensions from definition', function () {
 });
 
 
+test('white space at the end of an image definition does not belong to it', function () {
+	$texy = new Texy\Texy;
+	foreach ([' ', "\t ", "\u{A0}", " \u{A0} "] as $space) {
+		Assert::same(
+			"<figure><img src=\"image.jpg\" alt=\"\" width=\"200\" height=\"100\"></figure>\n",
+			$texy->toHtml("[* logo *]\n\n[*logo*]: image.jpg 200x100$space"),
+		);
+		Assert::same(
+			"<figure><img src=\"image.jpg\" alt=\"alt\"></figure>\n",
+			$texy->toHtml("[* logo *]\n\n[*logo*]: image.jpg .(alt)$space"),
+		);
+	}
+});
+
+
 // Dimensions in usage override those from definition
 test('image reference with dimensions in usage overrides definition', function () {
 	$texy = new Texy\Texy;

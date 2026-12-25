@@ -266,3 +266,10 @@ test('a long link of a phrase is parsed', function () {
 		Assert::noError(fn() => process('[a](http://a.cz/' . str_repeat($fragment, 10_000) . ')'));
 	}
 });
+
+
+test('a modifier of a phrase stands behind spaces, also mixed with tabs', function () {
+	foreach ([' ', '   ', " \t ", "\t \t", "\t\t  \t"] as $spaces) {
+		Assert::same("<p><em title=\"t\">a</em></p>\n", process("//a$spaces.(t)//"));
+	}
+});

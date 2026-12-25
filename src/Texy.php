@@ -277,8 +277,8 @@ class Texy
 		// remove soft hyphens, which get in by copy-pasting hyphenated text
 		$text = str_replace("\u{AD}", '', $text);
 
-		// right trim line ends
-		$text = Regexp::replace($text, "~[\t ]+$~m");
+		// right trim line ends, (*SKIP) prevents quadratic time on a long run of spaces
+		$text = Regexp::replace($text, '~[\t ]++(*SKIP)$~m');
 
 		// drop blank lines at both ends and byte order marks at the start;
 		// a mark hidden behind blank lines would surface after the trim otherwise
