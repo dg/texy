@@ -95,12 +95,15 @@ final class OffsetMap
 	 */
 	public static function outdentLines(array $lines, bool $firstLine = false): array
 	{
-		while ($lines && $lines[0]['content'] === '') {
-			array_shift($lines);
+		$start = 0;
+		$end = count($lines);
+		while ($start < $end && $lines[$start]['content'] === '') {
+			$start++;
 		}
-		while ($lines && $lines[count($lines) - 1]['content'] === '') {
-			array_pop($lines);
+		while ($end > $start && $lines[$end - 1]['content'] === '') {
+			$end--;
 		}
+		$lines = array_slice($lines, $start, $end - $start);
 
 		if ($firstLine) {
 			$prefix = $lines ? substr($lines[0]['content'], 0, strspn($lines[0]['content'], " \t")) : '';

@@ -61,8 +61,8 @@ final class TableModule extends Texy\Module
 		$prevRow = [];
 		$colModifier = [];
 		$colCounter = 0;
-		/** @var \SplObjectStorage<TableCellNode, list<array{content: string, offset: int}>> $cellTexts */
-		$cellTexts = new \SplObjectStorage;
+		/** @var \WeakMap<TableCellNode, list<array{content: string, offset: int}>> $cellTexts */
+		$cellTexts = new \WeakMap;
 
 		$end = $startOffset + strlen($matches[0]);
 
@@ -111,9 +111,7 @@ final class TableModule extends Texy\Module
 						$cellText = $m[1][0] ?? '';
 						$cellTextOffset = ($m[1][1] ?? -1) >= 0 ? $cellAbsoluteOffset + $m[1][1] : $cellAbsoluteOffset;
 						// Append text to the cell above
-						$lines = $cellTexts[$prevRow[$col]];
-						$lines[] = ['content' => (string) $cellText, 'offset' => $cellTextOffset];
-						$cellTexts[$prevRow[$col]] = $lines;
+						$cellTexts[$prevRow[$col]][] = ['content' => (string) $cellText, 'offset' => $cellTextOffset];
 						$col += $prevRow[$col]->colspan;
 						$lastCell = null;
 						continue;

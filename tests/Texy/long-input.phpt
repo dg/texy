@@ -72,7 +72,22 @@ test('long runs of spaces and digits in typography', function () {
 });
 
 
+test('many blank lines at the start of a block', function () {
+	assertLinearTime(fn(int $n) => new Texy()->toHtml("/--code\n" . str_repeat("\n", $n) . "a\n\\--"), 20_000);
+});
+
+
+test('many blocks divided by blank lines', function () {
+	assertLinearTime(fn(int $n) => new Texy()->parse(str_repeat("***\n\n", $n)), 10_000);
+});
+
+
 test('a long run of markup in typography', function () {
 	$typographer = new Typographer(new Config);
 	assertLinearTime(fn(int $n) => $typographer->correct(str_repeat('a', 60) . ' ' . str_repeat("\x17", $n) . 'abcdefghij'), 10_000);
+});
+
+
+test('a cell spanning many rows', function () {
+	assertLinearTime(fn(int $n) => new Texy()->parse("|a\n" . str_repeat("|^\n", $n)), 20_000);
 });

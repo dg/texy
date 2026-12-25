@@ -133,7 +133,7 @@ final class BlockParser
 		$this->gapStart = $this->gapEnd;
 		if ($this->gapEnd > $start) {
 			$s = substr($this->text, $start, $this->gapEnd - $start);
-			$this->nodes = [...$this->nodes, ...($this->gapHandler)($this->context, $s, $this->baseOffset + $start)];
+			array_push($this->nodes, ...($this->gapHandler)($this->context, $s, $this->baseOffset + $start));
 		}
 	}
 
