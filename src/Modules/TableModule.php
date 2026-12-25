@@ -19,6 +19,9 @@ use function count, strlen;
  */
 final class TableModule extends Texy\Module
 {
+	/** line dividing rows |---+--- */
+	private const Separator = '\| [=-] [+|=-]{2,}+';
+
 	private bool $disableTables = false;
 
 
@@ -27,7 +30,10 @@ final class TableModule extends Texy\Module
 		$engine->addBlock(
 			Syntax::Table,
 			'~^
-				(?:' . Patterns::ModifierHVAlign . '\n)? # modifier (1)
+				(?:
+					' . Patterns::ModifierHVAlign . '\n | # modifier (1)
+					(?: ' . self::Separator . ' \n )*+ (*SKIP)  # or separators in front of the first row, none is a table alone
+				)
 				\|                                       # table start
 				.*                                       # content
 			$~mUx',
@@ -51,7 +57,8 @@ final class TableModule extends Texy\Module
 
 		$startOffset = $offsets[0];
 
-		$context->getBlockParser()->moveBackward();
+		// back to the first line behind the modifier
+		$context->getBlockParser()->moveBackward(substr_count($matches[0], "\n") + ($mMod === null ? 1 : 0));
 
 		$caption = $this->parseCaption($context);
 
@@ -69,7 +76,7 @@ final class TableModule extends Texy\Module
 		while (true) {
 			$lineMatches = null;
 			$lineOffsets = null;
-			if ($context->getBlockParser()->next('~^ \| [=-] [+|=-]{2,} $~Umx', $lineMatches, $lineOffsets)) {
+			if ($context->getBlockParser()->next('~^ ' . self::Separator . ' $~mx', $lineMatches, $lineOffsets)) {
 				$isHead = !$isHead;
 				$prevRow = [];
 				$end = $this->getLineEnd($lineMatches, $lineOffsets);
@@ -79,7 +86,7 @@ final class TableModule extends Texy\Module
 			if ($context->getBlockParser()
 				->next('~^ \| (.*) (?: | \| [ \t]* ' . Patterns::ModifierHVAlign . '?)$~Ux', $lineMatches, $lineOffsets)) {
 				// smarter head detection: if first row is followed by separator line, it's a head row
-				if ($rows === [] && !$isHead && $context->getBlockParser()->next('~^ \| [=-] [+|=-]{2,} $~Umx', $foo)) {
+				if ($rows === [] && !$isHead && $context->getBlockParser()->next('~^ ' . self::Separator . ' $~mx', $foo)) {
 					$isHead = true;
 					$context->getBlockParser()->moveBackward();
 				}

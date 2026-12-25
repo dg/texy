@@ -51,3 +51,21 @@ test('a | divides cells unless it is escaped or stands inside brackets', functio
 	Assert::contains('<td title="a | b">x</td>', new Texy\Texy()->toHtml('| .(a \| b) x | y |'));
 	Assert::contains('<td title="a | b">x</td>', new Texy\Texy()->toHtml('| x .(a \| b) | y |'));
 });
+
+
+test('separators in front of the first row are part of the table, alone they are text', function () {
+	$texy = new Texy\Texy;
+	$blocks = fn(string $source) => array_map(
+		fn($node) => [$node::class, $node->range->offset],
+		$texy->parse($source)->content->children,
+	);
+
+	Assert::same([[Texy\Nodes\TableNode::class, 0]], $blocks("|---\n|---\n|a"));
+	Assert::same([[Texy\Nodes\ParagraphNode::class, 0]], $blocks("|---\n|---\na"));
+
+	// the modifier belongs to the list, the separator behind it is lost with it
+	Assert::same(
+		[[Texy\Nodes\ListNode::class, 0], [Texy\Nodes\ParagraphNode::class, 15], [Texy\Nodes\TableNode::class, 20]],
+		$blocks("- a\n- b\n  .[c]\n|---\n|a"),
+	);
+});

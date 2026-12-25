@@ -91,3 +91,10 @@ test('a long run of markup in typography', function () {
 test('a cell spanning many rows', function () {
 	assertLinearTime(fn(int $n) => new Texy()->parse("|a\n" . str_repeat("|^\n", $n)), 20_000);
 });
+
+
+test('many table separators with no row or in front of one', function () {
+	foreach (['', '|a', "|## a\n"] as $row) {
+		assertLinearTime(fn(int $n) => new Texy()->parse(str_repeat("|---\n", $n) . $row), 1_000);
+	}
+});
