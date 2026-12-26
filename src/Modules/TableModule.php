@@ -9,6 +9,7 @@ namespace Texy\Modules;
 
 use Texy;
 use Texy\{HtmlElement, Modifier, Patterns, Regexp};
+use function strlen;
 
 
 /**
@@ -19,6 +20,9 @@ final class TableModule extends Texy\Module
 	/** line dividing rows |---+--- */
 	private const Separator = '\|[=-][+|=-]{2,}+';
 
+	/** how many empty cells even up the short rows of one document */
+	private const MaxEmptyCells = 10_000;
+
 	/** @deprecated */
 	public ?string $oddClass = null;
 
@@ -28,6 +32,9 @@ final class TableModule extends Texy\Module
 
 	/** @var ?array{Texy\BlockParser, int}  where lines refused as a table without rows end */
 	private ?array $refused = null;
+
+	/** empty cells left for the document */
+	private int $emptyCells = self::MaxEmptyCells;
 
 
 	public function __construct(Texy\Texy $texy)
@@ -41,6 +48,7 @@ final class TableModule extends Texy\Module
 			'table',
 		);
 		$texy->addHandler('beforeParse', function (): void {
+			$this->emptyCells = self::MaxEmptyCells;
 			$this->refused = null;
 		});
 	}
@@ -225,9 +233,15 @@ final class TableModule extends Texy\Module
 			}
 		}
 
-		// even up with empty cells
+		// even up with empty cells, over the limit with one spanning the rest of the row
 		while ($col < $colCounter) {
+			$span = $this->emptyCells-- > 0 ? 1 : $colCounter - $col;
+			if ($span > 1) {
+				$prevRow = array_filter($prevRow, fn(int $i): bool => $i < $col, ARRAY_FILTER_USE_KEY);
+			}
+
 			$elCell = new TableCellElement;
+			$elCell->colSpan = $span;
 			$elCell->setName($isHead ? 'th' : 'td');
 			if (isset($colModifier[$col])) {
 				$colModifier[$col]->decorate($texy, $elCell);
@@ -235,7 +249,7 @@ final class TableModule extends Texy\Module
 
 			$elRow->add($elCell);
 			$prevRow[$col] = $elCell;
-			$col++;
+			$col += $span;
 		}
 
 		$colCounter = $col;
@@ -271,6 +285,10 @@ final class TableModule extends Texy\Module
 
 		$mod = $cellModifier ? clone $cellModifier : new Modifier;
 		$mod->setProperties($mMod);
+
+		if (strlen($mModCol) > 1000) { // too long to be repeated in every cell
+			$cellModifier = null;
+		}
 
 		$elCell = new TableCellElement;
 		$elCell->setName($isHead || ($mHead === '*') ? 'th' : 'td');

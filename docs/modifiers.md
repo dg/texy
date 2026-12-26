@@ -66,4 +66,4 @@ The result: the element carries everything from the modifier that the current co
 2. The `Modifier` object travels as a parameter into **element handlers** – handlers receive the parsed object, not raw text, and may adjust it (add classes, change styles) before application.
 3. The element handler creates the `HtmlElement` and calls `$mod->decorate($texy, $el)` – this is the moment the modifier takes effect, subject to configuration.
 
-Some modules combine several modifiers. `TableModule` parses modifiers at the table, row, column, and cell level; a cell's effective modifier is a clone of its column modifier with the cell's own modifier applied on top, so column-wide defaults can be overridden per cell.
+Some modules combine several modifiers. `TableModule` parses modifiers at the table, row, column, and cell level; a cell's effective modifier is a clone of its column modifier with the cell's own modifier applied on top, so column-wide defaults can be overridden per cell. A column modifier longer than 1000 bytes is not inherited, it belongs to its own cell only.
