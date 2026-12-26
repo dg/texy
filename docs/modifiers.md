@@ -20,7 +20,7 @@ It is written before or at the end of the construct it applies to, e.g. `**text 
 | `<` `>` `=` `<>` | horizontal alignment: left, right, justify, center |
 | `^` `-` `_` | vertical alignment: top, middle, bottom |
 
-Parts may appear in any order and any may be omitted: `.[highlight]`, `.(Note)`, `.{color:blue}` are all valid modifiers.
+Parts may appear in any order and any may be omitted: `.[highlight]`, `.(Note)`, `.{color:blue}` are all valid modifiers. No part holds the start of another modifier, a dot behind a space and followed by a bracket or an alignment: in `text .(a .(b)` the modifier is `.(b)`.
 
 Not every construct accepts every part. Three pattern building blocks in `src/Patterns.php` define what a given syntax accepts:
 

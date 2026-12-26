@@ -42,5 +42,10 @@ class Patterns
 	// dot of a modifier behind a space or at the start of a line; a run of spaces is scanned once, from its start
 	private const MODIFIER_START = '(?:(?<!\ )\ ++|(?<=\ |^))\.';
 
-	private const MODIFIER_PARTS = '\((?:\\\\\)|[^)\n])++\)|\[[^\]\n]++\]|\{[^}\n]++\}'; // title, class, style
+	// dot inside a part of a modifier; no part holds the start of another modifier, so none is scanned repeatedly
+	private const MODIFIER_DOT = '\.(?<!\ \.(?=[([{<>=^_-]))';
+
+	private const MODIFIER_PARTS = '\((?:[^)\n.]++|(?<=\\\\)\)|' . self::MODIFIER_DOT . ')++\)' // title, may hold \)
+		. '|\[(?:[^\]\n.]++|' . self::MODIFIER_DOT . ')++\]' // class
+		. '|\{(?:[^}\n.]++|' . self::MODIFIER_DOT . ')++\}'; // style
 }
