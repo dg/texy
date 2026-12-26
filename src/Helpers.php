@@ -72,7 +72,7 @@ final class Helpers
 		$s = Regexp::replace($s, '#[\x00-\x08\x0B-\x1F]+#', '');
 
 		// right trim
-		$s = Regexp::replace($s, "#[\t ]+$#m", '');
+		$s = Regexp::replace($s, '#[\t ]++(*SKIP)$#m', ''); // (*SKIP) prevents quadratic time on a long run of spaces
 
 		// trailing spaces
 		$s = trim($s, "\n");

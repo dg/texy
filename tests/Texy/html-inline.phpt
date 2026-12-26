@@ -84,3 +84,15 @@ test('orphan closing tag - ignored by well-forming', function () {
 		process('text</div>'),
 	);
 });
+
+
+test('tag with a missing space or quote', function () {
+	Assert::match(
+		'<p><span title="" class="a">text</span></p>',
+		process('<span title=""class="a">text</span>'),
+	);
+	Assert::match(
+		'<p><a href="b">text</a></p>',
+		process('<a href="b"">text</a>'),
+	);
+});

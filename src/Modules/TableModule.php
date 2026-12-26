@@ -16,12 +16,18 @@ use Texy\{HtmlElement, Modifier, Patterns, Regexp};
  */
 final class TableModule extends Texy\Module
 {
+	/** line dividing rows |---+--- */
+	private const Separator = '\|[=-][+|=-]{2,}+';
+
 	/** @deprecated */
 	public ?string $oddClass = null;
 
 	/** @deprecated */
 	public ?string $evenClass = null;
 	private ?bool $disableTables = null;
+
+	/** @var ?array{Texy\BlockParser, int}  where lines refused as a table without rows end */
+	private ?array $refused = null;
 
 
 	public function __construct(Texy\Texy $texy)
@@ -34,6 +40,9 @@ final class TableModule extends Texy\Module
 			. '\|.*()$#mU', // | ....
 			'table',
 		);
+		$texy->addHandler('beforeParse', function (): void {
+			$this->refused = null;
+		});
 	}
 
 
@@ -49,7 +58,10 @@ final class TableModule extends Texy\Module
 	 */
 	public function patternTable(Texy\BlockParser $parser, array $matches): ?HtmlElement
 	{
-		if ($this->disableTables) {
+		if (
+			$this->disableTables
+			|| ($this->refused && $this->refused[0] === $parser && $parser->getOffset() <= $this->refused[1])
+		) {
 			return null;
 		}
 
@@ -64,11 +76,16 @@ final class TableModule extends Texy\Module
 
 		$parser->moveBackward();
 
-		if ($parser->next('#^\|(\#|\=){2,}(?![|\#=+])(.+)\1*\|?\ *' . Patterns::MODIFIER_H . '?()$#Um', $matches)) {
-			[, , $mContent, $mMod] = $matches;
+		if ($parser->next('#^\|[\#=]+([\#=])(?![|\#=+])(.+)' . Patterns::MODIFIER_H . '?()$#Um', $matches)) {
+			[, $mChar, $mContent, $mMod] = $matches;
 			// [1] => # / =
-			// [2] => ....
+			// [2] => .... with closing chars
 			// [3] => .(title)[class]{style}<>
+
+			$content = rtrim($mContent, ' ');
+			$content = str_ends_with($content, '|') ? substr($content, 0, -1) : $content;
+			$content = rtrim($content, $mChar);
+			$mContent = $content === '' ? $mContent[0] : $content;
 
 			$caption = $el->create('caption');
 			$mod = new Modifier($mMod);
@@ -84,7 +101,7 @@ final class TableModule extends Texy\Module
 		$elPart = null;
 
 		while (true) {
-			if ($parser->next('#^\|([=-])[+|=-]{2,}$#Um', $matches)) { // line
+			if ($parser->next('#^' . self::Separator . '$#m', $matches)) { // line
 				$isHead = !$isHead;
 				$prevRow = [];
 				continue;
@@ -92,7 +109,7 @@ final class TableModule extends Texy\Module
 
 			if ($parser->next('#^\|(.*)(?:|\|[\ \t]*' . Patterns::MODIFIER_HV . '?)()$#U', $matches)) {
 				// smarter head detection
-				if ($rowCounter === 0 && !$isHead && $parser->next('#^\|[=-][+|=-]{2,}$#Um', $foo)) {
+				if ($rowCounter === 0 && !$isHead && $parser->next('#^' . self::Separator . '$#m', $foo)) {
 					$isHead = true;
 					$parser->moveBackward();
 				}
@@ -127,6 +144,7 @@ final class TableModule extends Texy\Module
 		}
 
 		if ($elPart === null) { // invalid table
+			$this->refused = [$parser, $parser->getOffset()];
 			return null;
 		}
 
@@ -174,12 +192,15 @@ final class TableModule extends Texy\Module
 
 		// special escape sequence \|
 		$content = str_replace('\|', "\x13", $content);
-		$content = Regexp::replace($content, '#(\[[^\]]*)\|#', "$1\x13"); // HACK: support for [..|..]
+		$content = Regexp::replace($content, '#\[[^\]]*+#', function (array $m): string { // HACK: support for [..|..]
+			$pos = strrpos($m[0], '|');
+			return $pos === false ? $m[0] : substr_replace($m[0], "\x13", $pos, 1);
+		});
 
 		foreach (explode('|', $content) as $cell) {
 			$cell = strtr($cell, "\x13", '|');
 			// rowSpan
-			if (isset($prevRow[$col]) && ($matches = Regexp::match($cell, '#\^[\ \t]*$|\*??(.*)[\ \t]+\^$#AU'))) {
+			if (isset($prevRow[$col]) && ($matches = Regexp::match($cell, '#\^[\ \t]*$|\*??(.*)(?<![\ \t])[\ \t]++\^$#AU'))) {
 				$prevRow[$col]->rowSpan++;
 				$cell = $matches[1] ?? '';
 				$prevRow[$col]->text .= "\n" . $cell;
@@ -229,7 +250,11 @@ final class TableModule extends Texy\Module
 		Texy\Texy $texy,
 	): ?TableCellElement
 	{
-		$matches = Regexp::match($cell, '#(\*??)[\ \t]*' . Patterns::MODIFIER_HV . '??(.*)' . Patterns::MODIFIER_HV . '?[\ \t]*()$#AU');
+		$end = Patterns::MODIFIER_HV . '?(?:(?<![\ \t])[\ \t]++)?()$';
+		$matches = Regexp::match(
+			$cell,
+			'#(\*??)[\ \t]*' . Patterns::MODIFIER_HV . '??((?:(?!(?n:' . $end . '))(?:[^\ \t]++|[\ \t]++))*+)' . $end . '#AU',
+		);
 		if (!$matches) {
 			return null;
 		}

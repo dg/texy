@@ -58,44 +58,36 @@ final class PhraseModule extends Texy\Module
 		// ***strong+emphasis***
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<![*\\\])\*\*\*(?![\s*])((?:[^ *]++|[ *])+)'
-			. Patterns::MODIFIER
-			. '?(?<![\s*\\\])\*\*\*(?!\*)(?::('
-			. Patterns::LINK_URL
-			. '))??()#Uus',
+			'#(?<![*\\\])\*\*\*(?![\s*])'
+			. self::buildContent('(?:[^ *]++|\ ++|[*])', Patterns::MODIFIER . '?(?<![\s*\\\])\*\*\*(?!\*)')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uus',
 			'phrase/strong+em',
 		);
 
 		// **strong**
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<![*\\\])\*\*(?![\s*])((?:[^ *]++|[ *])+)'
-			. Patterns::MODIFIER
-			. '?(?<![\s*\\\])\*\*(?!\*)(?::('
-			. Patterns::LINK_URL
-			. '))??()#Uus',
+			'#(?<![*\\\])\*\*(?![\s*])'
+			. self::buildContent('(?:[^ *]++|\ ++|[*])', Patterns::MODIFIER . '?(?<![\s*\\\])\*\*(?!\*)')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uus',
 			'phrase/strong',
 		);
 
 		// //emphasis//
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<![/:])\/\/(?![\s/])((?:[^ /]++|[ /])+)'
-			. Patterns::MODIFIER
-			. '?(?<![\s/:])\/\/(?!\/)(?::('
-			. Patterns::LINK_URL
-			. '))??()#Uus',
+			'#(?<![/:])\/\/(?![\s/])'
+			. self::buildContent('(?:[^ /]++|\ ++|[/])', Patterns::MODIFIER . '?(?<![\s/:])\/\/(?!\/)')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uus',
 			'phrase/em',
 		);
 
 		// *emphasisAlt*
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<![*\\\])\*(?![\s*])((?:[^\s*]++|[*])+)'
-			. Patterns::MODIFIER
-			. '?(?<![\s*\\\])\*(?!\*)(?::('
-			. Patterns::LINK_URL
-			. '))??()#Uus',
+			'#(?<![*\\\])\*(?![\s*])'
+			. self::buildContent('(?:[^\s*]++|[*])', Patterns::MODIFIER . '?(?<![\s*\\\])\*(?!\*)')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uus',
 			'phrase/em-alt',
 		);
 
@@ -104,32 +96,36 @@ final class PhraseModule extends Texy\Module
 			$this->patternPhrase(...),
 			'#(?<![^\s.,;:<>()"\''
 			. Patterns::MARK
-			. '-])\*(?![\s*])((?:[^ *]++|[ *])+)'
-			. Patterns::MODIFIER
-			. '?(?<![\s*\\\])\*(?![^\s.,;:<>()"?!\'-])(?::('
-			. Patterns::LINK_URL
-			. '))??()#Uus',
+			. '-])\*(?![\s*])'
+			. self::buildContent('(?:[^ *]++|\ ++|[*])', Patterns::MODIFIER . '?(?<![\s*\\\])\*(?![^\s.,;:<>()"?!\'-])')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uus',
 			'phrase/em-alt2',
 		);
 
 		// ++inserted++
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\+)\+\+(?![\s+])((?:[^\r\n +]++|[ +])+)' . Patterns::MODIFIER . '?(?<![\s+])\+\+(?!\+)()#Uu',
+			'#(?<!\+)\+\+(?![\s+])'
+			. self::buildContent('(?:[^\r\n +]++|\ ++|[+])', Patterns::MODIFIER . '?(?<![\s+])\+\+(?!\+)')
+			. '()#Uu',
 			'phrase/ins',
 		);
 
 		// --deleted--
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<![<-])\-\-(?![\s>-])((?:[^\r\n -]++|[ -])+)' . Patterns::MODIFIER . '?(?<![\s<-])\-\-(?![>-])()#Uu',
+			'#(?<![<-])\-\-(?![\s>-])'
+			. self::buildContent('(?:[^\r\n -]++|\ ++|[-])', Patterns::MODIFIER . '?(?<![\s<-])\-\-(?![>-])')
+			. '()#Uu',
 			'phrase/del',
 		);
 
 		// ^^superscript^^
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\^)\^\^(?![\s^])((?:[^\r\n ^]++|[ ^])+)' . Patterns::MODIFIER . '?(?<![\s^])\^\^(?!\^)()#Uu',
+			'#(?<!\^)\^\^(?![\s^])'
+			. self::buildContent('(?:[^\r\n ^]++|\ ++|[\^])', Patterns::MODIFIER . '?(?<![\s^])\^\^(?!\^)')
+			. '()#Uu',
 			'phrase/sup',
 		);
 
@@ -143,7 +139,9 @@ final class PhraseModule extends Texy\Module
 		// __subscript__
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\_)\_\_(?![\s_])((?:[^\r\n _]++|[ _])+)' . Patterns::MODIFIER . '?(?<![\s_])\_\_(?!\_)()#Uu',
+			'#(?<!\_)\_\_(?![\s_])'
+			. self::buildContent('(?:[^\r\n _]++|\ ++|[_])', Patterns::MODIFIER . '?(?<![\s_])\_\_(?!\_)')
+			. '()#Uu',
 			'phrase/sub',
 		);
 
@@ -157,88 +155,92 @@ final class PhraseModule extends Texy\Module
 		// "span"
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\")\"(?!\s)((?:[^\r "]++|[ ])+)' . Patterns::MODIFIER . '?(?<!\s)\"(?!\")(?::(' . Patterns::LINK_URL . '))??()#Uu',
+			'#(?<!\")\"(?!\s)'
+			. self::buildContent('(?:[^\r "]++|\ ++)', Patterns::MODIFIER . '?(?<!\s)\"(?!\")')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uu',
 			'phrase/span',
 		);
 
 		// ~alternative span~
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\~)\~(?!\s)((?:[^\r ~]++|[ ])+)' . Patterns::MODIFIER . '?(?<!\s)\~(?!\~)(?::(' . Patterns::LINK_URL . '))??()#Uu',
+			'#(?<!\~)\~(?!\s)'
+			. self::buildContent('(?:[^\r ~]++|\ ++)', Patterns::MODIFIER . '?(?<!\s)\~(?!\~)')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uu',
 			'phrase/span-alt',
 		);
 
 		// >>quote<<
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\>)\>\>(?![\s>])((?:[^\r\n <]++|[ <])+)'
-			. Patterns::MODIFIER
-			. '?(?<![\s<])\<\<(?!\<)(?::('
-			. Patterns::LINK_URL
-			. '))??()#Uu',
+			'#(?<!\>)\>\>(?![\s>])'
+			. self::buildContent('(?:[^\r\n <]++|\ ++|[<])', Patterns::MODIFIER . '?(?<![\s<])\<\<(?!\<)')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uu',
 			'phrase/quote',
 		);
 
 		// acronym/abbr "et al."((and others))
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\")\"(?!\s)((?:[^\r\n "]++|[ ])+)' . Patterns::MODIFIER . '?(?<!\s)\"(?!\")\(\((.+)\)\)()#Uu',
+			'#(?<!\")\"(?!\s)'
+			. self::buildContent(
+				'(?:[^\r\n "]++|\ ++)',
+				Patterns::MODIFIER . '?(?<!\s)\"(?!\")\(\((.(?:[^\n)]++|\)(?!\)))*+)(?:\)\)|(*SKIP)(*FAIL))', // without )) no other " opens one
+			)
+			. '()#Uu',
 			'phrase/acronym',
 		);
 
 		// acronym/abbr NATO((North Atlantic Treaty Organisation))
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<![' . Patterns::CHAR . '])([' . Patterns::CHAR . ']{2,})()\(\(((?:[^\n )]++|[ )])+)\)\)#Uu',
+			'#(?<![' . Patterns::CHAR . '])([' . Patterns::CHAR . ']{2,})()\(\(' . self::buildContent('(?:[^\n )]++|[ )])', '\)\)') . '#Uu',
 			'phrase/acronym-alt',
 		);
 
 		// ''notexy''
 		$texy->registerLinePattern(
 			$this->patternNoTexy(...),
-			'#(?<!\')\'\'(?![\s\'])((?:[^' . Patterns::MARK . '\r\n\']++|[\'])+)(?<![\s\'])\'\'(?!\')()#Uu',
+			'#(?<!\')\'\'(?![\s\'])'
+			. self::buildContent('(?:[^' . Patterns::MARK . '\r\n\']++|[\'])', '(?<![\s\'])\'\'(?!\')')
+			. '()#Uu',
 			'phrase/notexy',
 		);
 
 		// `code`
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#\`(\S(?:[^'
-			. Patterns::MARK
-			. '\r\n `]++|[ `])*)'
-			. Patterns::MODIFIER
-			. '?(?<!\s)\`(?::('
-			. Patterns::LINK_URL
-			. '))??()#Uu',
+			'#\`'
+			. self::buildContent('(?:[^' . Patterns::MARK . '\r\n `]++|\ ++|[`])', Patterns::MODIFIER . '?(?<!\s)\`', first: '\S')
+			. '(?::(' . Patterns::LINK_URL . '))??()#Uu',
 			'phrase/code',
 		);
 
 		// ....:LINK
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#([' . Patterns::CHAR . '0-9@\#$%&.,_-]++)()(?=:\[)(?::(' . Patterns::LINK_URL . '))()#Uu',
+			'#([' . Patterns::CHAR . '0-9@\#$%&.,_-]++)(*SKIP)():(\[[^\]\n]{1,1000}+\])()#Uu',
 			'phrase/quicklink',
 		);
 
 		// [text |link]
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<!\[)\[(?![\s*])([^|\r\n\]]++)\|((?:[^'
-			. Patterns::MARK
-			. '|\r\n \]]++|[ ])+)'
-			. Patterns::MODIFIER
-			. '?(?<!\s)\](?!\])()#Uu',
+			'#(?<!\[)\[(?![\s*])([^|\r\n\]]++)(*SKIP)\|'
+			. self::buildContent('(?:[^' . Patterns::MARK . '|\r\n \]]++|\ ++)', Patterns::MODIFIER . '?(?<!\s)\](?!\])', skip: false)
+			. '()#Uu',
 			'phrase/wikilink',
 		);
 
 		// [text](link)
 		$texy->registerLinePattern(
 			$this->patternPhrase(...),
-			'#(?<![[.])\[(?![\s*])((?:[^|\r\n \]]++|[ ])+)'
-			. Patterns::MODIFIER
-			. '?(?<!\s)\]\(((?:[^'
-			. Patterns::MARK
-			. '\r )]++|[ ])+)\)()#Uu',
+			'#(?<![[.])\[(?![\s*])'
+			. self::buildContent(
+				'(?:[^|\r\n \]]++|\ ++)',
+				Patterns::MODIFIER . '?(?<!\s)\]\(((?:[^' . Patterns::MARK . '\r )]++|\ ++)++)\)',
+			)
+			. '()#Uu',
 			'phrase/markdown',
 		);
 
@@ -254,6 +256,17 @@ final class PhraseModule extends Texy\Module
 		$texy->allowed['phrase/del'] = false;
 		$texy->allowed['phrase/sup'] = false;
 		$texy->allowed['phrase/sub'] = false;
+	}
+
+
+	/**
+	 * Builds the content of a phrase, which runs by $step to the first place where $end matches, and $end behind it.
+	 * The loop is possessive, so a long content takes no stack. With $skip, where it finds no end, no delimiter
+	 * it passed over would find one either, so the search goes on behind them.
+	 */
+	private static function buildContent(string $step, string $end, ?string $first = null, bool $skip = true): string
+	{
+		return '(' . ($first ?? $step) . '(?:(?!(?n:' . $end . '))' . $step . ')*+)' . ($skip ? '(*SKIP)' : '') . $end;
 	}
 
 

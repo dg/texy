@@ -77,6 +77,16 @@ class BlockParser extends Parser
 
 
 	/**
+	 * Returns the position behind the last matched line.
+	 * @internal
+	 */
+	public function getOffset(): int
+	{
+		return $this->offset;
+	}
+
+
+	/**
 	 * Moves position back by specified number of lines.
 	 */
 	public function moveBackward(int $linesCount = 1): void

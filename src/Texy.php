@@ -305,13 +305,15 @@ class Texy
 
 		// replace tabs with spaces
 		if ($this->tabWidth) {
-			while (str_contains($text, "\t")) {
-				$text = Regexp::replace(
-					$text,
-					'#^([^\t\n]*+)\t#mU',
-					fn($m) => $m[1] . str_repeat(' ', $this->tabWidth - strlen($m[1]) % $this->tabWidth),
-				);
-			}
+			$text = Regexp::replace($text, '#^[^\t\n]*+\t.*+#m', function (array $m): string {
+				$parts = explode("\t", $m[0]);
+				$line = array_shift($parts);
+				foreach ($parts as $part) {
+					$line .= str_repeat(' ', $this->tabWidth - strlen($line) % $this->tabWidth) . $part;
+				}
+
+				return $line;
+			});
 		}
 
 		// user before handler

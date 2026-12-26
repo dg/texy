@@ -91,6 +91,6 @@ class Regexp
 			trigger_error(preg_last_error_msg(), E_USER_WARNING);
 		}
 
-		return $res;
+		return $res ?? '';
 	}
 }

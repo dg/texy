@@ -25,17 +25,22 @@ class Patterns
 	public const MARK = '\x14-\x1F';
 
 	// modifier .(title)[class]{style}
-	public const MODIFIER = '(?:\ *+(?<=\ |^)\.((?:\((?:\\\\\)|[^)\n])++\)|\[[^\]\n]++\]|\{[^}\n]++\}){1,3}?))';
+	public const MODIFIER = '(?:' . self::MODIFIER_START . '((?:' . self::MODIFIER_PARTS . '){1,3}?))';
 
 	// modifier .(title)[class]{style}<>
-	public const MODIFIER_H = '(?:\ *+(?<=\ |^)\.((?:\((?:\\\\\)|[^)\n])++\)|\[[^\]\n]++\]|\{[^}\n]++\}|<>|>|=|<){1,4}?))';
+	public const MODIFIER_H = '(?:' . self::MODIFIER_START . '((?:' . self::MODIFIER_PARTS . '|<>|>|=|<){1,4}?))';
 
 	// modifier .(title)[class]{style}<>^
-	public const MODIFIER_HV = '(?:\ *+(?<=\ |^)\.((?:\((?:\\\\\)|[^)\n])++\)|\[[^\]\n]++\]|\{[^}\n]++\}|<>|>|=|<|\^|\-|\_){1,5}?))';
+	public const MODIFIER_HV = '(?:' . self::MODIFIER_START . '((?:' . self::MODIFIER_PARTS . '|<>|>|=|<|\^|\-|\_){1,5}?))';
 
 	// images   [* urls .(title)[class]{style} >]   '\[\* *+([^\n'.MARK.']{1,1000})'.MODIFIER.'? *+(\*|(?<!<)>|<)\]'
 	public const IMAGE = '\[\*\ *+([^\n\x14-\x1F]{1,1000})(?:\ *+(?<=\ |^)\.((?:\([^)\n]++\)|\[[^\]\n]++\]|\{[^}\n]++\}){1,3}?))?\ *+(\*|(?<!<)>|<)\]';
 
 	// links, url - doesn't end by :).,!?
-	public const LINK_URL = '(?:\[[^\]\n]++\]|(?=[\w/+.~%&?@=_\#$])[^\s\x14-\x1F]{0,1000}?[^:);,.!?\s\x14-\x1F])'; // any url - doesn't end by :).,!?
+	public const LINK_URL = '(?:\[[^\]\n]{1,1000}+\]|(?=[\w/+.~%&?@=_\#$])[^\s\x14-\x1F]{0,1000}?[^:);,.!?\s\x14-\x1F])'; // any url - doesn't end by :).,!?
+
+	// dot of a modifier behind a space or at the start of a line; a run of spaces is scanned once, from its start
+	private const MODIFIER_START = '(?:(?<!\ )\ ++|(?<=\ |^))\.';
+
+	private const MODIFIER_PARTS = '\((?:\\\\\)|[^)\n])++\)|\[[^\]\n]++\]|\{[^}\n]++\}'; // title, class, style
 }

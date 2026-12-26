@@ -63,7 +63,7 @@ final class BlockModule extends Texy\Module
 		// autoclose exclusive blocks
 		$text = Texy\Regexp::replace(
 			$text,
-			'#^(/--++\ *+(?!div|texysource).*)$((?:\n.*+)*?)(?:\n\\\--.*$|(?=(\n/--.*$)))#mi',
+			'#^(/--++\ *+(?!div|texysource).*)$((?:\n(?!\\\--|/--).*+)*+)(?:\n\\\--.*$|(?=(\n/--.*$)))#mi',
 			"\$1\$2\n\\--",
 		);
 	}

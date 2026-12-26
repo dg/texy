@@ -28,6 +28,8 @@ Not every construct accepts every part. Three pattern building blocks in `src/Pa
 - `Patterns::MODIFIER_H` – additionally horizontal alignment (paragraphs, headings, lists, blocks),
 - `Patterns::MODIFIER_HV` – additionally vertical alignment (tables and cells).
 
+They take the spaces in front of the dot, all of them, so a pattern using them must not take a part of the spaces itself.
+
 ## The Modifier class
 
 `Texy\Modifier` (`src/Modifier.php`) parses a modifier string and stores its parts. Instances are typically created by syntax handlers, which pass the constructor the modifier text captured by the pattern's regex group; the constructor delegates to `setProperties()`.

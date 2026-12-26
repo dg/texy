@@ -27,7 +27,7 @@ final class ScriptModule extends Texy\Module
 
 		$texy->registerLinePattern(
 			$this->pattern(...),
-			'#\{\{((?:[^' . Texy\Patterns::MARK . '}]++|[}])+)\}\}()#U',
+			'#\{\{(}?+(?:[^' . Texy\Patterns::MARK . '}]++|}(?!}))*+)(*SKIP)\}\}()#',
 			'script',
 		);
 	}

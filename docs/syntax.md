@@ -75,6 +75,8 @@ Visit "Nette Framework":https://nette.org or "write to us":info@example.com.
 "Article":[https://example.com/news?id=1&x=y]   // brackets delimit tricky URLs
 ```
 
+A target in brackets has at most 1000 characters.
+
 *Syntax IDs `phrase/span` (quotes) etc. + LinkModule for URL handling.*
 
 Alternative link syntaxes *(PhraseModule)*:
