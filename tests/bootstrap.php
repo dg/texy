@@ -24,3 +24,11 @@ function normalizeNewlines(string $s): string
 {
 	return str_replace("\r\n", "\n", $s);
 }
+
+
+function processSafely(string $text): string
+{
+	$texy = new Texy\Texy;
+	Texy\Configurator::safeMode($texy);
+	return $texy->process($text);
+}

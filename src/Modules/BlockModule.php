@@ -35,9 +35,23 @@ final class BlockModule extends Texy\Module
 
 		$texy->registerBlockPattern(
 			$this->pattern(...),
-			'#^/--++\ *+(.*)' . Texy\Patterns::MODIFIER_H . '?$((?:\n(?0)|\n.*+)*)(?:\n\\\--.*$|\z)#mUi',
+			'#^/--++\ *+(.*)' . Texy\Patterns::MODIFIER_H . '?$'
+			. '(' . self::buildContent(Texy\BlockParser::MaxDepth) . ')'
+			. '(?:\n\\\--.*$|\z)#mUi',
 			'blocks',
 		);
+	}
+
+
+	/**
+	 * Builds the pattern of the lines of a block, where a nested block down to $depth levels takes its lines as one.
+	 * Deeper, /-- is a line of content.
+	 */
+	private static function buildContent(int $depth): string
+	{
+		return $depth
+			? '(?:\n(?!/--|\\\--).*+|\n/--.*+' . self::buildContent($depth - 1) . '(?:\n\\\--.*+|\z))*+'
+			: '(?:\n(?!\\\--).*+)*+';
 	}
 
 

@@ -105,6 +105,8 @@ Besides `\x14`–`\x1F`, Texy reserves a few more control bytes for internal tri
 
 `BlockParser` also tracks whether the parsed text comes from an indented context (`isIndented(): bool`), which influences paragraph handling in nested content such as list items.
 
+Every level of nesting reads its whole content again, so blocks nest to `BlockParser::MaxDepth` (100) levels only; deeper content is a paragraph.
+
 ### BlockParser API for syntax handlers
 
 Handlers of multi-line structures use two methods:
