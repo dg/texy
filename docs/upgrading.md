@@ -1,5 +1,19 @@
 # Upgrading texy/texy
 
+## 4.0.1
+
+- **Removed** the `Texy\Texy::$allowedSyntax` key `phrase/em-alt2`: the key `phrase/em-alt` switches every `*text*`, with spaces inside or without; delete the old key instead of renaming it, because `phrase/em-alt` set to `false` now turns off both forms; setting the old key triggers E_USER_DEPRECATED and has no effect (489c5bd5)
+- **Deprecated** `Texy\Syntax::EmphasisSingleAsterisk2`: it is part of `Texy\Syntax::EmphasisSingleAsterisk`, which is also the value of `Texy\Nodes\PhraseNode::$syntax` for `*text with spaces*`; using it triggers E_USER_DEPRECATED (489c5bd5)
+- **Signature** `Texy\Bridges\Latte\TexyExtension::__construct()`: `$texy` accepts `Texy\Texy|callable` again instead of `Texy\Texy|Closure` introduced in 4.0.0, so a callable such as `[$service, 'method']` need not be passed as `$callable(...)` (9699e7aa)
+- **Changed** `*text*` without spaces inside ends at its first asterisk, so `*handi*cap and *emphasis*` holds two emphases as in Texy 3; previously the longer match won and the whole text became one `<em>` (489c5bd5)
+- **Changed** `*text with spaces*` is an emphasis next to punctuation outside ASCII too, such as the quotes `„“`, `«»`, a dash or an ellipsis; previously the asterisks stayed in the text there (acdc23f9)
+- **Changed** the URL of `[text](url)` holds one level of balanced parentheses, so `[text](https://example.com/a_(b))` links the whole address; previously the URL ended at the first `)`; a URL with an unbalanced `(` is no longer read as this syntax, write it as `%28` (a66499a8)
+- **Changed** `Texy\Patterns::LinkUrl` ends before an invisible character of the Unicode category Cf, such as a zero-width space, so the character and what follows it stay in the text behind the link; previously they were part of the URL; affects patterns of custom syntaxes using the constant (24ad75bf)
+- **Changed** an HTML tag with an attribute whose name does not start with a letter, `_` or `:`, such as `<b 1a="x">` or `<b -x>`, stays in the text; previously it was recognized as a tag (d459a759)
+- **Changed** typography turns a hyphen between digits into an en dash only in a range of two numbers, such as `10-20`; a chain of numbers such as `2024-01-15` or `603-123-456` and a number behind a word such as `iso-8859-2` keep their hyphens; previously every hyphen between digits became an en dash (691626de)
+- **Changed** typography turns `x` right behind a number into `×` only when the number is not part of a word, so `1920x1080` and `4x` are converted while `Win9x` stays as written; previously it became `Win9×` (691626de)
+- **Changed** typography makes no arrow of `->` right behind a letter, a digit, `_`, `)` or `]`, such as `Application-> run`, nor of the operator `<=>`; previously they became `Application→ run` and `<⇒`; write a space in front of `->` to get an arrow (3b476f65)
+
 ## 4.0.0
 
 - **Removed** `Texy\HandlerInvocation`: the event system is gone; transform the document by a pass registered with `Texy\Texy::addPass()` and change the HTML of a node by a renderer registered with `Texy\Output\Html\Config::addRenderer()` (07557c95)
@@ -181,6 +195,17 @@
 - **Changed** `Texy\Regexp` runs every pattern with the `u` modifier, so subjects must be valid UTF-8 and patterns need not add it, including patterns passed to `Texy\Texy::addInlineSyntax()` and `Texy\Texy::addBlockSyntax()` (7160b565)
 - **Changed** `Texy\Regexp` throws `Texy\RegexpException` on a run-time error of PCRE and `\LogicException` on a pattern that does not compile; previously it triggered E_USER_WARNING and returned an empty result (65c00720)
 - **Changed** the fragments of `Texy\Patterns` are written in extended notation wrapped in `(?x:...)` and escape `~` instead of `#`, so they are meant for patterns delimited by `~` and break in a pattern delimited by `#` (10eb4c0a, a96bec1a)
+
+## 3.2.11
+
+- **Changed** `Texy\BlockParser::parse()` nests blocks (blockquotes, lists, `/--div` and other `/--` blocks) 100 levels deep at most, see `Texy\BlockParser::MaxDepth`; deeper content is only a paragraph; previously the depth was not limited (9fb28903)
+- **Changed** the title, class and style of a modifier no longer contain the start of another modifier, which is a space, a dot and one of the characters `([{<>=^_-`; in `text .(a .(b)` the modifier is `.(b)`, previously it was the whole `.(a .(b)`; a modifier such as `.(see .[x])` is not recognized and stays in the text, also in 4.0.2 (ec653aff)
+- **Changed** `Texy\Patterns::MODIFIER`, `Texy\Patterns::MODIFIER_H` and `Texy\Patterns::MODIFIER_HV` (in 4.0 `Texy\Patterns::Modifier`, `Texy\Patterns::ModifierHAlign` and `Texy\Patterns::ModifierHVAlign`) match only with all the spaces in front of the dot; previously a part of them was enough; affects patterns of custom syntaxes that take some of the spaces before the constant and now do not find the modifier, leave all the spaces to the constant, also in 4.0.2 (ba7e0c4e)
+- **Changed** `Texy\Patterns::LINK_URL` (in 4.0 `Texy\Patterns::LinkUrl`) matches a link target in square brackets of 1000 characters at most; a longer one in `"text":[...]` or `word:[...]` is not recognized as a link and stays in the text; previously the length was not limited, also in 4.0.2 (ba7e0c4e)
+- **Changed** an HTML tag that has `>` inside a quoted attribute value and cannot be read to its end, such as `<b title="a>b" ">`, stays in the text; previously the tag ended at the `>` inside the value; a tag that only lacks a space between attributes, such as `<a href="x"title="y">`, is still recognized, also in 4.0.1 (ba7e0c4e)
+- **Changed** `Texy\Modules\TableModule` evens up short table rows with 10 000 empty cells per document at most, then a single empty cell with `colspan` covers the missing columns of the row; previously every missing column had its own cell; affects in 4.0 code that expects a `Texy\Nodes\TableCellNode` for every column, also in 4.0.2 (d2f65f3e)
+- **Changed** `Texy\Modules\TableModule` applies a column modifier longer than 1000 bytes only to the cell where it is written; previously it applied to the following cells of the column as well, also in 4.0.2 (d2f65f3e)
+- **Changed** `Texy\Regexp::replace()` triggers E_USER_WARNING and returns an empty string when a replacement given as a string or an array of patterns fails at run time; previously it triggered the warning and threw `\TypeError`; affects code catching it (ba7e0c4e)
 
 ## 3.2.8
 
