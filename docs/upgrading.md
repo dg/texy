@@ -1,5 +1,16 @@
 # Upgrading texy/texy
 
+## 3.2.11
+
+- **Changed** `Texy\BlockParser::parse()` nests blocks (blockquotes, lists, `/--div` and other `/--` blocks) 100 levels deep at most, see `Texy\BlockParser::MaxDepth`; deeper content is only a paragraph; previously the depth was not limited (9fb28903)
+- **Changed** the title, class and style of a modifier no longer contain the start of another modifier, which is a space, a dot and one of the characters `([{<>=^_-`; in `text .(a .(b)` the modifier is `.(b)`, previously it was the whole `.(a .(b)`; a modifier such as `.(see .[x])` is not recognized and stays in the text (ec653aff)
+- **Changed** `Texy\Patterns::MODIFIER`, `Texy\Patterns::MODIFIER_H` and `Texy\Patterns::MODIFIER_HV` match only with all the spaces in front of the dot; previously a part of them was enough; affects patterns of custom syntaxes that take some of the spaces before the constant and now do not find the modifier, leave all the spaces to the constant (ba7e0c4e)
+- **Changed** `Texy\Patterns::LINK_URL` matches a link target in square brackets of 1000 characters at most; a longer one in `"text":[...]` or `word:[...]` is not recognized as a link and stays in the text; previously the length was not limited (ba7e0c4e)
+- **Changed** an HTML tag that has `>` inside a quoted attribute value and cannot be read to its end, such as `<b title="a>b" ">`, stays in the text; previously the tag ended at the `>` inside the value; a tag that only lacks a space between attributes, such as `<a href="x"title="y">`, is still recognized (ba7e0c4e)
+- **Changed** `Texy\Modules\TableModule` evens up short table rows with 10 000 empty cells per document at most, then a single empty cell with `colspan` covers the missing columns of the row; previously every missing column had its own cell (d2f65f3e)
+- **Changed** `Texy\Modules\TableModule` applies a column modifier longer than 1000 bytes only to the cell where it is written; previously it applied to the following cells of the column as well (d2f65f3e)
+- **Changed** `Texy\Regexp::replace()` triggers E_USER_WARNING and returns an empty string when a replacement given as a string or an array of patterns fails at run time; previously it triggered the warning and threw `\TypeError`; affects code catching it (ba7e0c4e)
+
 ## 3.2.8
 
 - **Renamed** `Texy\Texy::unProtect()` → `Texy\Texy::unprotect()`; the old name still works as an alias, because PHP method names are case-insensitive (d2e1399b)
