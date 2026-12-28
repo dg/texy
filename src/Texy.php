@@ -18,7 +18,6 @@ use Texy\Parsing\{Engine, ParseContext};
  * $texy = new Texy();
  * $html = $texy->toHtml($text);
  * </code>
- *
  * @property-read Modules\ScriptModule $scriptModule
  * @property-read Modules\ParagraphModule $paragraphModule
  * @property-read Modules\HtmlModule $htmlModule

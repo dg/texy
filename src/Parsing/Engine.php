@@ -163,7 +163,6 @@ final class Engine
 
 	/**
 	 * Parse text into AST, including the Syntax passes.
-	 *
 	 * @param  array<string, bool>  $allowedSyntaxes  Map of syntax name => enabled
 	 * @param  bool  $singleLine  Parse as single line (inline only)
 	 * @param  ?\Closure(string, int): Nodes\ContentNode  $inlineDeferral  see ParseContext
@@ -243,7 +242,6 @@ final class Engine
 
 	/**
 	 * Create parse context with filtered patterns.
-	 *
 	 * @param  array<string, bool>  $allowedSyntaxes
 	 * @param  ?\Closure(string, int): Nodes\ContentNode  $inlineDeferral  see ParseContext
 	 */
@@ -260,7 +258,6 @@ final class Engine
 
 	/**
 	 * Create block parser with filtered patterns.
-	 *
 	 * @param  array<string, bool>  $allowedSyntaxes
 	 */
 	private function createBlockParser(array $allowedSyntaxes): BlockParser
@@ -277,7 +274,6 @@ final class Engine
 
 	/**
 	 * Create inline parser with filtered patterns.
-	 *
 	 * @param  array<string, bool>  $allowedSyntaxes
 	 */
 	private function createInlineParser(array $allowedSyntaxes): InlineParser

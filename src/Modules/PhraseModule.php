@@ -226,7 +226,6 @@ final class PhraseModule extends Texy\Module
 	 * Builds the pattern of a paired phrase from its delimiter spec:
 	 *
 	 *   (?<! guard ) open (?! space or char ) content modifier? (?<! space or guard ) close (?! char ) (:link)??
-	 *
 	 * @param  array<int|string, string|bool>  $spec
 	 */
 	private static function buildPhrasePattern(array $spec): string
