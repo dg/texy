@@ -79,6 +79,9 @@ final class Renderer extends NodeRenderer
 	/** characters that may start or end Texy syntax, all of them escaped where less is not enough */
 	private const SyntaxChars = '~[*/+^_"\~><`\'\[\]{}&:()#=|\\\\-]~';
 
+	/** how many times a text is searched for syntax before all of its syntax characters are escaped */
+	private const MaxEscapingRounds = 10;
+
 	private bool $strict = false;
 
 
@@ -711,35 +714,45 @@ final class Renderer extends NodeRenderer
 
 	/**
 	 * Text written so that Texy reads it back as the same text: where Texy finds syntax
-	 * in it, the first character of that syntax is escaped, until it finds none.
+	 * in it, the first character of that syntax is escaped, until it finds none. A text
+	 * where every escaped character uncovers another syntax is escaped whole.
 	 */
 	private function escapeSyntax(string $text): string
 	{
-		if ($this->strict) {
-			return Regexp::replace($text, self::SyntaxChars, fn($m) => self::escapeChar($m[0] ?? ''));
+		$chars = mb_str_split($text);
+		for ($round = 0; $round < self::MaxEscapingRounds && !$this->strict; $round++) {
+			$found = $this->findSyntax(implode('', $chars));
+			$offset = 0;
+			$changed = false;
+			foreach ($chars as $i => $char) {
+				if (isset($found[$offset]) && mb_strlen($char) === 1) { // an escaped one is longer
+					$chars[$i] = self::escapeChar($char);
+					$changed = true;
+				}
+				$offset += strlen($char);
+			}
+
+			if (!$changed) {
+				return implode('', $chars);
+			}
 		}
 
-		$from = 0;
-		while (($offset = $this->findSyntax($text, $from)) !== null) {
-			$char = mb_substr(substr($text, $offset), 0, 1);
-			$escaped = self::escapeChar($char);
-			$text = substr_replace($text, $escaped, $offset, strlen($char));
-			$from = $offset + strlen($escaped);
-		}
-
-		return $text;
+		return Regexp::replace($text, self::SyntaxChars, fn($m) => self::escapeChar($m[0] ?? ''));
 	}
 
 
-	/** Where, from $from on, Texy reads the text as anything else than plain text and the addresses it links by itself. */
-	private function findSyntax(string $text, int $from): ?int
+	/**
+	 * Where Texy reads the text as anything else than plain text and the addresses it links by itself.
+	 * @return array<int, true>  offsets as keys
+	 */
+	private function findSyntax(string $text): array
 	{
 		if (!str_starts_with($text, Texy::normalize($text))) {
-			return null; // the positions would not fit the text, the block read back decides
+			return []; // the positions would not fit the text, the block read back decides
 		}
 
-		$found = null;
-		(new NodeTraverser)->traverse($this->texy->parseInline($text), function (Node $node) use ($from, &$found): ?TraverseAction {
+		$found = [];
+		(new NodeTraverser)->traverse($this->texy->parseInline($text), function (Node $node) use (&$found): ?TraverseAction {
 			$range = $node->range;
 			$plain = $node instanceof Nodes\DocumentNode
 				|| $node instanceof Nodes\ContentNode
@@ -748,12 +761,12 @@ final class Renderer extends NodeRenderer
 				|| $node instanceof Nodes\EmailNode
 				// an entity is a text written longer than it reads
 				|| ($node instanceof Nodes\TextNode && ($range === null || $range->length === strlen($node->text)));
-			if ($plain || $range === null || $range->offset < $from) {
+			if ($plain || $range === null) {
 				return null;
 			}
 
-			$found = $range->offset;
-			return TraverseAction::Stop;
+			$found[$range->offset] = true;
+			return TraverseAction::SkipChildren;
 		});
 		return $found;
 	}

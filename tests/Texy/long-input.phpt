@@ -6,7 +6,7 @@
  */
 
 use Tester\Assert;
-use Texy\{Config, Texy};
+use Texy\{Config, Nodes, Texy};
 use Texy\Typography\Typographer;
 
 require __DIR__ . '/../bootstrap.php';
@@ -97,4 +97,16 @@ test('many table separators with no row or in front of one', function () {
 	foreach (['', '|a', "|## a\n"] as $row) {
 		assertLinearTime(fn(int $n) => new Texy()->parse(str_repeat("|---\n", $n) . $row), 1_000);
 	}
+});
+
+
+test('a text written nowhere and full of syntax is printed as Texy', function () {
+	$print = fn(string $text) => new Texy()->renderTexy(new Nodes\DocumentNode(new Nodes\ContentNode([
+		new Nodes\ParagraphNode(new Nodes\ContentNode([new Nodes\TextNode($text)])),
+	])));
+	foreach (['"a":b ', '//a// ', '`a` ', '<b>', '&amp; '] as $fragment) {
+		assertLinearTime(fn(int $n) => $print(str_repeat($fragment, $n)), 300);
+	}
+
+	assertLinearTime(fn(int $n) => $print(str_repeat('a', $n) . '((b))'), 5_000);
 });

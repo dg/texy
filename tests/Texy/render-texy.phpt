@@ -187,6 +187,10 @@ test('a text written nowhere is escaped where Texy reads syntax in it, alone or 
 		"&lt;b>x&lt;/b>\n" => ['<b>x</b>'],
 		"www.texy.info 2 * 3\n" => ['www.texy.info 2 * 3'],
 		"\\*foo\\*\n" => ['*', 'foo*'],
+		"\\*a* &#47;/b// \\*c*\n" => ['*a* //b// *c*'],
+		"&#268;&#78;B((x))\n" => ['ČNB((x))'], // each escaped letter uncovers a shorter acronym
+		"&#92;*;)\n" => ['\*;)'],
+		"Donaudampfschiff&#40;&#40;x&#41;&#41;\n" => ['Donaudampfschiff((x))'],
 		"a  \n\\*b\\*\n" => ["a  \n*b*"], // the trailing spaces normalization strips would shift the positions
 	];
 	foreach ($cases as $expected => $texts) {
